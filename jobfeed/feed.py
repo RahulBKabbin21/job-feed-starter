@@ -8,8 +8,7 @@ CITY_ALIASES = {
     "navi mumbai": "Mumbai",
 }
 
-DATE_KEYS = ("posted_at", "posted_date", "date", "created_at", "posted")
-
+DATE_KEYS = ("posted_on", "posted_at", "posted_date", "date", "created_at", "posted")
 
 def load(path="data/jobs.json"):
     with open(path, encoding="utf-8") as f:

@@ -1,0 +1,100 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pehla Kadam — Fresher Job Feed</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: #f5f7fa; color: #1a202c; line-height: 1.5; }
+    header { background: #1e293b; color: #fff; padding: 1.25rem 1rem; }
+    header h1 { font-size: 1.25rem; font-weight: 700; }
+    header p { font-size: 0.875rem; color: #cbd5e1; margin-top: 0.25rem; }
+    .container { max-width: 720px; margin: 0 auto; padding: 1rem; }
+    .filters { display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1rem; }
+    @media (min-width: 600px) { .filters { flex-direction: row; } }
+    input, select {
+      width: 100%; padding: 0.75rem; border: 1px solid #cbd5e1;
+      border-radius: 8px; font-size: 1rem; background: #fff;
+    }
+    .count { font-size: 0.875rem; color: #475569; margin-bottom: 0.75rem; }
+    .card {
+      background: #fff; border: 1px solid #e2e8f0; border-radius: 10px;
+      padding: 1rem; margin-bottom: 0.75rem; box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    }
+    .card h2 { font-size: 1.05rem; color: #0f172a; }
+    .meta { font-size: 0.875rem; color: #475569; margin: 0.35rem 0 0.75rem; }
+    .badge {
+      display: inline-block; background: #e0f2fe; color: #0369a1;
+      font-size: 0.75rem; font-weight: 600; padding: 0.2rem 0.5rem;
+      border-radius: 999px; margin-right: 0.4rem;
+    }
+    .apply {
+      display: inline-block; text-decoration: none; background: #2563eb;
+      color: #fff; font-size: 0.875rem; font-weight: 600;
+      padding: 0.5rem 0.9rem; border-radius: 6px;
+    }
+    .empty { text-align: center; color: #64748b; padding: 2rem 1rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container" style="padding: 0;">
+      <h1>Pehla Kadam</h1>
+      <p>Fresher-friendly jobs across India</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="filters">
+      <input id="q" type="search" placeholder="Search role (e.g. analyst, developer)..." />
+      <select id="city">
+        <option value="">All cities</option>
+        {% for c in cities %}
+        <option value="{{ c }}">{{ c }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div id="count" class="count">Loading jobs...</div>
+    <div id="list"></div>
+  </main>
+
+  <script>
+    const qInput = document.getElementById("q");
+    const citySelect = document.getElementById("city");
+    const listEl = document.getElementById("list");
+    const countEl = document.getElementById("count");
+
+    async function loadJobs() {
+      const params = new URLSearchParams();
+      if (citySelect.value) params.set("city", citySelect.value);
+      if (qInput.value.trim()) params.set("q", qInput.value.trim());
+
+      const res = await fetch("/jobs?" + params.toString());
+      const jobs = await res.json();
+
+      countEl.textContent = `${jobs.length} fresher job${jobs.length === 1 ? "" : "s"} found`;
+      if (!jobs.length) {
+        listEl.innerHTML = '<div class="empty">No matching fresher jobs found.</div>';
+        return;
+      }
+
+      listEl.innerHTML = jobs.map(j => `
+        <article class="card">
+          <h2>${j.title}</h2>
+          <div class="meta">${j.company} &middot; ${j.city}${j.posted_on ? " &middot; " + j.posted_on : ""}</div>
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+            <span class="badge">${j.experience}</span>
+            ${j.url ? `<a class="apply" href="${j.url}" target="_blank" rel="noopener">Apply</a>` : ""}
+          </div>
+        </article>
+      `).join("");
+    }
+
+    qInput.addEventListener("input", loadJobs);
+    citySelect.addEventListener("change", loadJobs);
+    loadJobs();
+  </script>
+</body>
+</html>

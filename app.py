@@ -1,4 +1,5 @@
-﻿from flask import Flask, jsonify, request
+﻿import os
+from flask import Flask, jsonify, render_template, request
 from jobfeed.feed import load, search
 
 app = Flask(__name__)
@@ -16,6 +17,12 @@ def _parse_bool(value, default=True):
     return None
 
 
+@app.get("/")
+def index():
+    cities = sorted({j["city"] for j in search(JOBS, fresher_only=True)})
+    return render_template("index.html", cities=cities)
+
+
 @app.get("/jobs")
 def get_jobs():
     city = request.args.get("city")
@@ -30,4 +37,5 @@ def get_jobs():
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    port = int(os.environ.get("PORT", 5000))
+    app.run(host="0.0.0.0", port=port, debug=True)
